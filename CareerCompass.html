@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Compass — Find Your Direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+  :root{
+    --bg-1: #060B14;
+    --bg-2: #0B1626;
+    --bg-3: #0F2233;
+    --ink: #F3F7FA;
+    --ink-dim: #B7C6D9;
+    --ink-faint: #7E93AC;
+    --blue: #3B82F6;
+    --blue-deep: #2563EB;
+    --seagreen: #2FBF8F;
+    --seagreen-deep: #1F9E75;
+    --white: #FFFFFF;
+    --card: rgba(255,255,255,0.05);
+    --card-hover: rgba(255,255,255,0.09);
+    --border: rgba(255,255,255,0.14);
+    --border-strong: rgba(255,255,255,0.3);
+    --danger: #F26B6B;
+    --font-display: 'Sora', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    line-height: 1.6;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .blob{ position: fixed; border-radius: 50%; filter: blur(100px); opacity: 0.22; z-index: 0; pointer-events: none; }
+  .blob-1{ width: 460px; height: 460px; background: var(--blue); top: -140px; left: -100px; animation: floatA 15s ease-in-out infinite; }
+  .blob-2{ width: 420px; height: 420px; background: var(--seagreen); bottom: -160px; right: -100px; animation: floatB 17s ease-in-out infinite; }
+
+  @keyframes floatA{ 0%,100%{ transform: translate(0,0); } 50%{ transform: translate(40px,50px); } }
+  @keyframes floatB{ 0%,100%{ transform: translate(0,0); } 50%{ transform: translate(-40px,-40px); } }
+
+  a{ color: var(--seagreen); }
+  ::selection{ background: var(--seagreen); color: #06101B; }
+  :focus-visible{ outline: 2px solid var(--seagreen); outline-offset: 3px; }
+
+  .wrap{ max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; position: relative; z-index: 1; }
+
+  /* ---------- SCREEN 1: LANDING ---------- */
+  #screen-landing{
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px 20px; position: relative; z-index: 1;
+  }
+
+  .compass-icon{ width: 80px; height: 80px; margin-bottom: 26px; animation: spinSlow 14s linear infinite; }
+  @keyframes spinSlow{ from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
+
+  .landing-title{
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(3rem, 10vw, 5.6rem);
+    line-height: 1; letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--blue), var(--seagreen), var(--white), var(--blue));
+    background-size: 300% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 7s linear infinite;
+  }
+  @keyframes shimmer{ to{ background-position: 300% center; } }
+
+  .landing-quote{
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+    line-height: 1.35; max-width: 22ch; margin-top: 22px; color: var(--ink);
+  }
+
+  .landing-sub{ font-size: 1.08rem; color: var(--ink-dim); max-width: 46ch; margin-top: 20px; }
+
+  .get-started-btn{
+    margin-top: 42px; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem;
+    background: linear-gradient(90deg, var(--blue), var(--seagreen));
+    color: #06101B; border: none; border-radius: 50px; padding: 18px 40px; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(47,191,143,0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  .get-started-btn:hover{ transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 34px rgba(59,130,246,0.4); }
+  @keyframes pulse{ 0%,100%{ box-shadow: 0 8px 24px rgba(47,191,143,0.3); } 50%{ box-shadow: 0 8px 30px rgba(59,130,246,0.4); } }
+
+  .landing-foot{
+    position: absolute; bottom: 26px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-faint);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  #screen-app{ display: none; }
+  #screen-app.show{ display: block; animation: fadeIn 0.6s ease; }
+  @keyframes fadeIn{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: translateY(0); } }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding: 40px 0 28px; border-bottom: 1px dashed var(--border); margin-bottom: 28px; }
+
+  .eyebrow{
+    font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--seagreen); display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .eyebrow::before{ content: ""; width: 22px; height: 2px; background: var(--seagreen); display: inline-block; border-radius: 2px; }
+
+  h1.title{
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    letter-spacing: -0.01em; line-height: 1.14; max-width: 20ch;
+    background: linear-gradient(90deg, var(--blue), var(--seagreen));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  .subtitle{ color: var(--ink-dim); font-size: 1.08rem; max-width: 58ch; margin-top: 16px; }
+
+  .stamp{
+    margin-top: 30px; border: 1px solid var(--border); border-radius: 12px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--card); font-family: var(--font-mono); font-size: 0.76rem;
+    backdrop-filter: blur(6px);
+  }
+  .stamp-cell{ padding: 12px 14px; border-left: 1px solid var(--border); }
+  .stamp-cell:first-child{ border-left: none; }
+  .stamp-label{ color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 4px; }
+  .stamp-value{ color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 640px){
+    .stamp{ grid-template-columns: repeat(2, 1fr); }
+    .stamp-cell:nth-child(3){ border-left: none; }
+  }
+
+  /* ---------- FORM ---------- */
+  .form-card{
+    border: 1px solid var(--border); background: var(--card); border-radius: 16px;
+    padding: 32px; position: relative; backdrop-filter: blur(8px);
+  }
+  .form-card::before{
+    content: "TELL US ABOUT YOU"; position: absolute; top: -12px; left: 24px;
+    background: var(--bg-2); padding: 3px 12px; border-radius: 20px;
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--seagreen);
+  }
+
+  .field-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 640px){ .field-grid{ grid-template-columns: 1fr; } }
+
+  .field{ display: flex; flex-direction: column; gap: 9px; }
+  .field.full{ grid-column: 1 / -1; }
+
+  .field label{ font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--white); }
+  .hint{ font-size: 0.88rem; color: var(--ink-faint); }
+
+  input[type="text"], select, textarea{
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--ink); padding: 13px 15px; font-family: var(--font-body); font-size: 1.08rem;
+    font-weight: 500;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  textarea{ resize: vertical; min-height: 100px; font-size: 1rem; line-height: 1.55; }
+  input[type="text"]::placeholder, textarea::placeholder{ color: var(--ink-faint); font-weight: 400; }
+  input[type="text"]:focus, select:focus, textarea:focus{ border-color: var(--seagreen); box-shadow: 0 0 0 3px rgba(47,191,143,0.18); }
+  select{ cursor: pointer; }
+  select option{ background: var(--bg-2); }
+
+  /* Resume upload */
+  .resume-upload{
+    border: 2px dashed var(--border-strong); border-radius: 12px; padding: 22px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap; cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    background: rgba(255,255,255,0.03);
+  }
+  .resume-upload:hover{ border-color: var(--seagreen); background: rgba(47,191,143,0.06); }
+  .resume-upload.has-file{ border-style: solid; border-color: var(--seagreen); }
+  .resume-upload-icon{ font-size: 1.8rem; flex-shrink: 0; }
+  .resume-upload-text{ flex: 1; min-width: 180px; }
+  .resume-upload-title{ font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+  .resume-upload-sub{ font-size: 0.86rem; color: var(--ink-faint); margin-top: 3px; }
+  .resume-status{ font-family: var(--font-mono); font-size: 0.82rem; color: var(--seagreen); margin-top: 10px; display: none; }
+  .resume-status.show{ display: block; }
+  .resume-status.error{ color: var(--danger); }
+  .resume-clear{
+    font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-faint);
+    background: none; border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px;
+    cursor: pointer; margin-top: 10px; display: none;
+  }
+  .resume-clear.show{ display: inline-block; }
+  .resume-clear:hover{ color: var(--danger); border-color: var(--danger); }
+
+  .form-footer{ display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; flex-wrap: wrap; }
+
+  .example-link{
+    font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-faint);
+    background: none; border: none; text-decoration: underline dotted; cursor: pointer; padding: 4px 0;
+  }
+  .example-link:hover{ color: var(--seagreen); }
+
+  .btn{
+    font-family: var(--font-display); font-size: 1.02rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--blue), var(--seagreen));
+    color: #06101B; border: none; border-radius: 50px; padding: 15px 28px;
+    cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: inline-flex; align-items: center; gap: 10px;
+    box-shadow: 0 6px 20px rgba(47,191,143,0.28);
+  }
+  .btn:hover{ transform: translateY(-2px); box-shadow: 0 10px 26px rgba(59,130,246,0.35); }
+  .btn:active{ transform: translateY(0); }
+  .btn:disabled{ opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.ghost{ background: transparent; color: var(--ink-dim); border: 1px solid var(--border-strong); box-shadow: none; }
+  .btn.ghost:hover{ color: var(--ink); border-color: var(--seagreen); }
+
+  .error-msg{ font-family: var(--font-body); font-size: 0.94rem; color: var(--danger); margin-top: 14px; display: none; font-weight: 600; }
+  .error-msg.show{ display: block; animation: shake 0.4s ease; }
+  @keyframes shake{ 0%,100%{ transform: translateX(0); } 25%{ transform: translateX(-6px); } 75%{ transform: translateX(6px); } }
+  .error-detail{ font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-faint); margin-top: 6px; font-weight: 400; word-break: break-word; }
+
+  .fallback-banner{
+    font-family: var(--font-body); font-size: 0.94rem; color: var(--ink);
+    border: 1px solid rgba(242,107,107,0.4); background: rgba(242,107,107,0.08);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 30px; display: none;
+  }
+  .fallback-banner.show{ display: block; }
+  .fallback-banner .error-detail{ margin-top: 8px; }
+
+  .heading-tagline{ font-size: 0.98rem; color: var(--ink-dim); margin-top: -12px; margin-bottom: 18px; }
+
+  #results{ display:none; margin-top: 44px; }
+  #results.show{ display:block; }
+
+  .section-heading{
+    font-family: var(--font-display); font-weight: 800; font-size: 1.12rem;
+    letter-spacing: 0.01em; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--blue), var(--seagreen));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    display: flex; align-items: center; gap: 12px; margin: 52px 0 10px;
+  }
+  .section-heading::after{ content: ""; flex: 1; height: 1px; background: var(--border); }
+  .section-heading:first-of-type{ margin-top: 0; }
+
+  .role-summary{ font-size: 1.05rem; color: var(--ink-dim); max-width: 68ch; }
+
+  .ruler{ position: relative; padding-left: 46px; }
+  .ruler::before{
+    content: ""; position: absolute; left: 14px; top: 8px; bottom: 8px; width: 2px;
+    background: linear-gradient(180deg, var(--blue), var(--seagreen)); border-radius: 4px;
+  }
+
+  .phase{ position: relative; padding-bottom: 34px; opacity: 0; transform: translateY(18px); animation: riseIn 0.6s ease forwards; }
+  .phase:nth-child(1){ animation-delay: 0.05s; }
+  .phase:nth-child(2){ animation-delay: 0.18s; }
+  .phase:nth-child(3){ animation-delay: 0.31s; }
+  .phase:nth-child(4){ animation-delay: 0.44s; }
+  .phase:last-child{ padding-bottom: 0; }
+  @keyframes riseIn{ to{ opacity: 1; transform: translateY(0); } }
+
+  .phase-tick{
+    position: absolute; left: -46px; top: 2px; width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--seagreen); background: var(--bg-2); color: var(--seagreen);
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 14px rgba(47,191,143,0.35);
+  }
+
+  .phase-card{ border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 22px 24px; transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
+  .phase-card:hover{ background: var(--card-hover); border-color: var(--blue); transform: translateY(-2px); }
+
+  .phase-top{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .phase-title{ font-family: var(--font-display); font-weight: 700; font-size: 1.24rem; }
+  .phase-duration{ font-family: var(--font-mono); font-size: 0.76rem; color: #06101B; background: var(--seagreen); padding: 4px 11px; border-radius: 20px; white-space: nowrap; font-weight: 700; }
+  .phase-desc{ color: var(--ink-dim); font-size: 0.99rem; margin-top: 8px; }
+
+  .phase-block{ margin-top: 14px; }
+  .phase-block-label{ font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-bottom: 7px; }
+
+  .chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip{ font-size: 0.87rem; background: rgba(59,130,246,0.14); color: #7DAEFF; border: 1px solid rgba(59,130,246,0.4); padding: 5px 12px; border-radius: 20px; font-weight: 600; }
+  .chip.missing{ background: rgba(242,107,107,0.14); color: var(--danger); border-color: rgba(242,107,107,0.4); }
+  .chip.matched{ background: rgba(47,191,143,0.14); color: var(--seagreen); border-color: rgba(47,191,143,0.4); }
+
+  .plain-list{ list-style: none; }
+  .plain-list li{ font-size: 0.95rem; color: var(--ink); padding-left: 18px; position: relative; margin-bottom: 6px; }
+  .plain-list li::before{ content: "→"; position: absolute; left: 0; color: var(--seagreen); }
+
+  .milestone{ margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 0.91rem; color: var(--seagreen); display: flex; gap: 8px; font-weight: 600; }
+
+  .certs-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 720px){ .certs-grid{ grid-template-columns: 1fr; } }
+  .cert-card{ border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 18px 20px; transition: transform 0.15s ease, border-color 0.15s ease; }
+  .cert-card:hover{ transform: translateY(-3px); border-color: var(--blue); }
+  .cert-level{ font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--seagreen); font-weight: 700; }
+  .cert-name{ font-family: var(--font-display); font-weight: 700; font-size: 1.06rem; margin: 7px 0 4px; }
+  .cert-provider{ font-size: 0.89rem; color: var(--ink-faint); }
+
+  .punch-list{ list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .punch-item{ display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 14px 18px; cursor: pointer; font-size: 0.98rem; user-select: none; transition: border-color 0.15s ease, transform 0.1s ease; }
+  .punch-item:hover{ border-color: var(--blue); transform: translateX(2px); }
+  .punch-box{ flex-shrink: 0; width: 20px; height: 20px; border: 2px solid var(--ink-dim); border-radius: 6px; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--bg-2); transition: transform 0.2s ease; }
+  .punch-item.checked .punch-box{ background: var(--seagreen); border-color: var(--seagreen); transform: scale(1.15); }
+  .punch-item.checked span.text{ color: var(--ink-faint); text-decoration: line-through; }
+
+  .salary-note{ font-size: 0.91rem; color: var(--ink-faint); margin-bottom: 18px; }
+  .salary-bars{ display: flex; flex-direction: column; gap: 18px; }
+  .salary-row{ display: grid; grid-template-columns: 90px 1fr; gap: 16px; align-items: center; }
+  @media (max-width: 480px){ .salary-row{ grid-template-columns: 70px 1fr; } }
+  .salary-label{ font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--ink-dim); font-weight: 700; }
+  .salary-track{
+    position: relative; height: 28px; background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  }
+  .salary-fill{ position: absolute; top: 0; left: 0; bottom: 0; background: linear-gradient(90deg, var(--blue), var(--seagreen)); border-radius: 14px; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .salary-figures{ position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink); font-weight: 700; }
+
+  .readiness-card{ border: 1px solid var(--border); background: var(--card); border-radius: 16px; padding: 28px; display: flex; gap: 30px; flex-wrap: wrap; align-items: center; }
+  .readiness-gauge{ position: relative; width: 140px; height: 140px; flex-shrink: 0; }
+  .readiness-gauge svg{ width: 100%; height: 100%; transform: rotate(-90deg); }
+  .readiness-gauge-track{ fill: none; stroke: var(--border); stroke-width: 11; }
+  .readiness-gauge-fill{ fill: none; stroke: var(--seagreen); stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .readiness-gauge-label{
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; color: var(--ink);
+  }
+  .readiness-body{ flex: 1; min-width: 220px; }
+  .readiness-advice{ font-size: 1.01rem; color: var(--ink-dim); margin-bottom: 16px; }
+  .readiness-block{ margin-bottom: 14px; }
+  .readiness-block:last-child{ margin-bottom: 0; }
+  .readiness-block-label{ font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-bottom: 7px; }
+
+  .actions-row{ margin-top: 50px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .loader{ display:none; align-items:center; gap:16px; margin-top:22px; font-family: var(--font-mono); font-size:0.9rem; color: var(--ink-dim); }
+  .loader-spin{ width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--seagreen); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  footer{
+    margin-top: 70px; padding-top: 18px; border-top: 1px dashed var(--border);
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- ============ SCREEN 1: LANDING ============ -->
+<div id="screen-landing">
+  <svg class="compass-icon" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#3B82F6" stroke-width="4"/>
+    <circle cx="50" cy="50" r="4" fill="#2FBF8F"/>
+    <polygon points="50,14 58,50 50,86 42,50" fill="#FFFFFF"/>
+  </svg>
+  <h1 class="landing-title">Career Compass</h1>
+  <p class="landing-quote" id="landingQuote">The plan doesn't need to be perfect. It just needs to exist.</p>
+  <p class="landing-sub">Tell us where you're starting from and where you want to go. We'll draft the exact steps — skills, certifications, projects, interviews, and pay — so you're not guessing anymore.</p>
+  <button class="get-started-btn" id="getStartedBtn">Get started →</button>
+  <div class="landing-foot">Takes about 2 minutes</div>
+</div>
+
+<!-- ============ SCREEN 2: APP ============ -->
+<div id="screen-app">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Career Compass</div>
+    <h1 class="title">Fill in your details, and we'll chart the course.</h1>
+    <p class="subtitle">Everything below is used to build one personalized roadmap: what to learn, in what order, and what to expect along the way.</p>
+
+    <div class="stamp">
+      <div class="stamp-cell">
+        <span class="stamp-label">Destination</span>
+        <span class="stamp-value" id="stampProject">Not yet set</span>
+      </div>
+      <div class="stamp-cell">
+        <span class="stamp-label">Starting point</span>
+        <span class="stamp-value" id="stampFor">—</span>
+      </div>
+      <div class="stamp-cell">
+        <span class="stamp-label">Distance</span>
+        <span class="stamp-value" id="stampScale">—</span>
+      </div>
+      <div class="stamp-cell">
+        <span class="stamp-label">Date</span>
+        <span class="stamp-value" id="stampDate">—</span>
+      </div>
+    </div>
+  </div>
+
+  <form class="form-card" id="roadmapForm">
+
+    <div class="field-grid">
+      <div class="field full">
+        <label for="dreamRole">Target role</label>
+        <input type="text" id="dreamRole" placeholder="e.g. AI Engineer, Product Designer, Backend Developer">
+      </div>
+
+      <div class="field">
+        <label for="degree">Study background</label>
+        <input type="text" id="degree" placeholder="e.g. B.Tech CSE, 3rd year">
+      </div>
+
+      <div class="field">
+        <label for="region">Region for salary figures</label>
+        <select id="region">
+          <option value="India">India</option>
+          <option value="USA">United States</option>
+          <option value="Europe">Europe</option>
+          <option value="Global">Global / not sure</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label for="interests">Interests</label>
+        <input type="text" id="interests" placeholder="e.g. building things, machine learning, design, solving puzzles">
+      </div>
+
+      <div class="field full">
+        <label for="skills">Current skills</label>
+        <input type="text" id="skills" placeholder="e.g. Python basics, a little SQL, none yet">
+        <span class="hint">It's fine to be rough here. Even "none yet, just starting out" is useful information.</span>
+      </div>
+
+      <div class="field full">
+        <label for="resumeFile">Upload your resume (optional)</label>
+        <label class="resume-upload" id="resumeUploadBox" for="resumeFile">
+          <span class="resume-upload-icon">📄</span>
+          <span class="resume-upload-text">
+            <span class="resume-upload-title" id="resumeUploadTitle">Click to upload, or drag a file here</span>
+            <span class="resume-upload-sub">Accepts .pdf, .docx, or .txt</span>
+          </span>
+        </label>
+        <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" style="display:none;">
+        <span class="resume-status" id="resumeStatus"></span>
+        <button type="button" class="resume-clear" id="resumeClear">Remove file</button>
+        <span class="hint">We compare your resume against the skills your target role needs and estimate how ready you are.</span>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button type="button" class="example-link" id="fillExample">Try it with "AI Engineer" →</button>
+      <button type="submit" class="btn" id="submitBtn">
+        <span id="submitLabel">Draft my roadmap →</span>
+      </button>
+    </div>
+
+    <div class="error-msg" id="errorMsg">
+      <div id="errorMsgText">Please add at least a target role or an interest.</div>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="loader-spin"></div>
+      <span id="loaderText">Sketching the first draft…</span>
+    </div>
+  </form>
+
+  <div id="results">
+
+    <div class="fallback-banner" id="fallbackBanner">
+      <div>This is a sample roadmap, not one generated for you — the AI request didn't go through.</div>
+      <div class="error-detail" id="fallbackDetail"></div>
+    </div>
+
+    <div class="section-heading">Roadmap</div>
+    <p class="heading-tagline">Your plan broken into stages, each with a rough timeline.</p>
+    <p class="role-summary" id="roleSummary"></p>
+    <div class="ruler" id="ruler" style="margin-top:24px;"></div>
+
+    <div id="resumeSection" style="display:none;">
+      <div class="section-heading">Resume readiness</div>
+      <p class="heading-tagline">How well your resume matches the target role.</p>
+      <div class="readiness-card">
+        <div class="readiness-gauge">
+          <svg viewBox="0 0 120 120">
+            <circle class="readiness-gauge-track" cx="60" cy="60" r="52"></circle>
+            <circle class="readiness-gauge-fill" id="readinessFill" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+          </svg>
+          <div class="readiness-gauge-label" id="readinessPercent">0%</div>
+        </div>
+        <div class="readiness-body">
+          <p class="readiness-advice" id="readinessAdvice"></p>
+          <div class="readiness-block">
+            <div class="readiness-block-label">Skills your resume already shows</div>
+            <div class="chips" id="matchedSkills"></div>
+          </div>
+          <div class="readiness-block">
+            <div class="readiness-block-label">Skills worth adding</div>
+            <div class="chips" id="missingSkills"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-heading">Certifications worth pursuing</div>
+    <p class="heading-tagline">Credentials that are recognized in this field.</p>
+    <div class="certs-grid" id="certsGrid"></div>
+
+    <div class="section-heading">Interview preparation</div>
+    <p class="heading-tagline">What to review and rehearse before you interview. Tap an item to check it off.</p>
+    <ul class="punch-list" id="interviewList"></ul>
+
+    <div class="section-heading">Salary insights</div>
+    <p class="heading-tagline">Typical pay ranges at each career stage for your region.</p>
+    <p class="salary-note" id="salaryNote"></p>
+    <div class="salary-bars" id="salaryBars"></div>
+
+    <div class="actions-row">
+      <button class="btn ghost" id="startOverBtn">Start over</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>CAREER COMPASS</span>
+    <span>These are estimates. Verify against current job postings before deciding.</span>
+  </footer>
+
+</div>
+</div>
+
+<script>
+  // ---- Your API key goes here ----
+  // Get a free key (no credit card) at https://console.groq.com — click "API Keys" then "Create API Key"
+  // Paste it between the quotes below, replacing the placeholder text.
+  window.GROQ_API_KEY = "PASTE_YOUR_FREE_GROQ_KEY_HERE";
+</script>
+<script>
+(function(){
+  if(window.pdfjsLib){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  const landingScreen = document.getElementById('screen-landing');
+  const appScreen = document.getElementById('screen-app');
+  const getStartedBtn = document.getElementById('getStartedBtn');
+
+  const motivationalLines = [
+    "The plan doesn't need to be perfect. It just needs to exist.",
+    "You don't need to see the whole staircase. Just the next step.",
+    "Every expert was once exactly where you are right now.",
+    "A clear plan beats a perfect one you never start."
+  ];
+  document.getElementById('landingQuote').textContent =
+    motivationalLines[Math.floor(Math.random() * motivationalLines.length)];
+
+  getStartedBtn.addEventListener('click', () => {
+    landingScreen.style.display = 'none';
+    appScreen.classList.add('show');
+    window.scrollTo({ top: 0 });
+  });
+
+  const form = document.getElementById('roadmapForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitLabel = document.getElementById('submitLabel');
+  const loader = document.getElementById('loader');
+  const loaderText = document.getElementById('loaderText');
+  const errorMsg = document.getElementById('errorMsg');
+  const errorMsgText = document.getElementById('errorMsgText');
+  const results = document.getElementById('results');
+
+  const loaderMessages = [
+    "Sketching the first draft…",
+    "Measuring the distance to your goal…",
+    "Lining up milestones…",
+    "Cross-checking certifications…",
+    "Estimating the numbers…"
+  ];
+  let loaderInterval = null;
+
+  // ---- Resume upload handling ----
+  let resumeText = '';
+  const resumeFileInput = document.getElementById('resumeFile');
+  const resumeUploadBox = document.getElementById('resumeUploadBox');
+  const resumeUploadTitle = document.getElementById('resumeUploadTitle');
+  const resumeStatus = document.getElementById('resumeStatus');
+  const resumeClear = document.getElementById('resumeClear');
+
+  function setResumeStatus(msg, isError){
+    resumeStatus.textContent = msg;
+    resumeStatus.classList.add('show');
+    resumeStatus.classList.toggle('error', !!isError);
+  }
+
+  async function extractTextFromFile(file){
+    const name = file.name.toLowerCase();
+    if(name.endsWith('.txt')){
+      return await file.text();
+    }
+    if(name.endsWith('.pdf')){
+      if(!window.pdfjsLib) throw new Error('PDF reader library did not load (check your internet connection).');
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      let text = '';
+      for(let i = 1; i <= pdf.numPages; i++){
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        text += content.items.map(it => it.str).join(' ') + '\n';
+      }
+      return text;
+    }
+    if(name.endsWith('.docx')){
+      if(!window.mammoth) throw new Error('DOCX reader library did not load (check your internet connection).');
+      const buffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer: buffer });
+      return result.value;
+    }
+    throw new Error('Unsupported file type. Please upload a .pdf, .docx, or .txt file.');
+  }
+
+  resumeFileInput.addEventListener('change', async () => {
+    const file = resumeFileInput.files[0];
+    if(!file) return;
+    setResumeStatus('Reading ' + file.name + '…', false);
+    try{
+      const text = await extractTextFromFile(file);
+      resumeText = text.trim();
+      if(!resumeText){
+        setResumeStatus('Could not find any text in that file. Try a different file.', true);
+        resumeClear.classList.add('show');
+        return;
+      }
+      resumeUploadBox.classList.add('has-file');
+      resumeUploadTitle.textContent = file.name;
+      setResumeStatus('Loaded — ' + resumeText.split(/\s+/).length + ' words found.', false);
+      resumeClear.classList.add('show');
+    }catch(err){
+      console.error('Resume parsing failed:', err);
+      resumeText = '';
+      setResumeStatus('Could not read that file: ' + err.message, true);
+      resumeClear.classList.add('show');
+    }
+  });
+
+  resumeClear.addEventListener('click', () => {
+    resumeText = '';
+    resumeFileInput.value = '';
+    resumeUploadBox.classList.remove('has-file');
+    resumeUploadTitle.textContent = 'Click to upload, or drag a file here';
+    resumeStatus.classList.remove('show');
+    resumeClear.classList.remove('show');
+  });
+
+  ['dragover', 'dragleave', 'drop'].forEach(evt => {
+    resumeUploadBox.addEventListener(evt, (e) => {
+      e.preventDefault();
+      if(evt === 'dragover') resumeUploadBox.style.borderColor = 'var(--seagreen)';
+      if(evt === 'dragleave') resumeUploadBox.style.borderColor = '';
+      if(evt === 'drop'){
+        resumeUploadBox.style.borderColor = '';
+        const file = e.dataTransfer.files[0];
+        if(file){
+          resumeFileInput.files = e.dataTransfer.files;
+          resumeFileInput.dispatchEvent(new Event('change'));
+        }
+      }
+    });
+  });
+
+  document.getElementById('fillExample').addEventListener('click', () => {
+    document.getElementById('dreamRole').value = 'AI Engineer';
+    document.getElementById('degree').value = 'B.Tech in Computer Science, final year';
+    document.getElementById('interests').value = 'machine learning, building products, math';
+    document.getElementById('skills').value = 'Python basics, some SQL, no ML experience yet';
+    document.getElementById('region').value = 'India';
+  });
+
+  document.getElementById('startOverBtn').addEventListener('click', () => {
+    results.classList.remove('show');
+    appScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.classList.remove('show');
+
+    const dreamRole = document.getElementById('dreamRole').value.trim();
+    const degree = document.getElementById('degree').value.trim();
+    const interests = document.getElementById('interests').value.trim();
+    const skills = document.getElementById('skills').value.trim();
+    const region = document.getElementById('region').value;
+    const apiKey = (window.GROQ_API_KEY && window.GROQ_API_KEY !== 'PASTE_YOUR_FREE_GROQ_KEY_HERE')
+      ? window.GROQ_API_KEY.trim() : '';
+
+    if(!apiKey){
+      errorMsgText.textContent = "No API key is set up yet. This needs to be added in the code by whoever set up this app — see window.GROQ_API_KEY near the top of the file.";
+      errorMsg.classList.add('show');
+      return;
+    }
+
+    if(!dreamRole && !interests){
+      errorMsgText.textContent = "Please add at least a target role or an interest so we know what to plan for.";
+      errorMsg.classList.add('show');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitLabel.textContent = 'Drafting…';
+    loader.style.display = 'flex';
+    let msgIdx = 0;
+    loaderText.textContent = loaderMessages[0];
+    loaderInterval = setInterval(() => {
+      msgIdx = (msgIdx + 1) % loaderMessages.length;
+      loaderText.textContent = loaderMessages[msgIdx];
+    }, 1400);
+
+    const inputs = { dreamRole, degree, interests, skills, region, apiKey, resumeText };
+
+    let data;
+    let usedFallback = false;
+    let failureDetail = '';
+    try{
+      data = await generateWithAI(inputs);
+    }catch(err){
+      console.error('AI generation failed, using fallback. Full error:', err);
+      failureDetail = err.message || String(err);
+      data = localFallback(inputs);
+      usedFallback = true;
+    }
+
+    clearInterval(loaderInterval);
+    loader.style.display = 'none';
+    submitBtn.disabled = false;
+    submitLabel.textContent = 'Draft my roadmap →';
+
+    const fallbackBanner = document.getElementById('fallbackBanner');
+    fallbackBanner.classList.toggle('show', usedFallback);
+    if(usedFallback){
+      document.getElementById('fallbackDetail').textContent = 'Details: ' + failureDetail + ' (open your browser console for the full log)';
+    }
+
+    renderResults(data, inputs);
+  });
+
+  async function generateWithAI(inputs){
+    const currencyMap = { India: 'INR', USA: 'USD', Europe: 'EUR', Global: 'USD' };
+    const currency = currencyMap[inputs.region] || 'USD';
+    const wantsResumeAnalysis = !!inputs.resumeText;
+
+    const schema = `{
+  "role": string (the target role, cleaned up),
+  "gap_scale": string (2-4 words describing distance, e.g. "Beginner to Job-Ready"),
+  "summary": string (max 30 words, plain and clear),
+  "phases": [ { "title": string, "duration": string (e.g. "0-2 months"), "description": string (max 22 words), "skills": [string, max 4], "projects": [string, max 2], "milestone": string (max 14 words) } ] (exactly 4 phases, in order),
+  "certifications": [ { "name": string, "provider": string, "level": "Beginner"|"Intermediate"|"Advanced" } ] (exactly 3),
+  "interview_prep": [string, max 12 words each] (exactly 5 items),
+  "salary": { "currency": "${currency}", "entry": {"min": number, "max": number}, "mid": {"min": number, "max": number}, "senior": {"min": number, "max": number}, "note": string (max 18 words, annual figures in ${currency}, before tax, approximate) }${wantsResumeAnalysis ? ',\n  "resume_analysis": { "readiness_percent": number (0-100), "matched_skills": [string, max 6], "missing_skills": [string, max 6], "advice": string (max 25 words, plain and specific) }' : ''}
+}`;
+
+    const prompt = `Act as a practical, plain-spoken career advisor. Build a tailored career roadmap as ONLY valid JSON (no markdown fences, no commentary, no leading/trailing text) matching exactly this schema:
+${schema}
+
+Student input:
+- Study background: ${inputs.degree || "not specified"}
+- Interests: ${inputs.interests || "not specified"}
+- Current skills: ${inputs.skills || "not specified"}
+- Target role: ${inputs.dreamRole || "open, infer from interests"}
+- Region for salary figures: ${inputs.region}
+${wantsResumeAnalysis ? `- Resume text to evaluate against the target role:\n"""\n${inputs.resumeText.slice(0, 4000)}\n"""` : ''}
+
+Use short, plain, concrete sentences throughout — avoid vague or flowery language. Salary numbers must be realistic annual figures for ${inputs.region} in ${currency} for that role.${wantsResumeAnalysis ? " Base readiness_percent honestly on how much of the target role's real requirements the resume actually demonstrates." : ''} Respond with ONLY the JSON object.`;
+
+    const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + inputs.apiKey
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [ { role: "user", content: prompt } ],
+        temperature: 0.7,
+        max_tokens: 1800
+      })
+    });
+
+    if(!response.ok){
+      let errBody = '';
+      try{ errBody = await response.text(); }catch(e){}
+      let parsedMsg = '';
+      try{ parsedMsg = JSON.parse(errBody).error.message; }catch(e){ parsedMsg = errBody.slice(0, 200); }
+      throw new Error(`HTTP ${response.status} — ${parsedMsg || 'request failed'}`);
+    }
+    const json = await response.json();
+    const messageContent = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+    if(!messageContent) throw new Error('Groq returned no text (possibly an empty response).');
+
+    let clean = messageContent.trim();
+    clean = clean.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
+    const firstBrace = clean.indexOf('{');
+    const lastBrace = clean.lastIndexOf('}');
+    if(firstBrace === -1 || lastBrace === -1) throw new Error('Response was not valid JSON.');
+    clean = clean.slice(firstBrace, lastBrace + 1);
+
+    let parsed;
+    try{
+      parsed = JSON.parse(clean);
+    }catch(e){
+      throw new Error('Could not parse the AI response as JSON: ' + e.message);
+    }
+    if(!parsed.phases || !Array.isArray(parsed.phases) || parsed.phases.length === 0){
+      throw new Error('AI response was missing the roadmap phases.');
+    }
+    return parsed;
+  }
+
+  function localFallback(inputs){
+    const role = inputs.dreamRole || "your next role";
+    const currencyMap = { India: 'INR', USA: 'USD', Europe: 'EUR', Global: 'USD' };
+    const currency = currencyMap[inputs.region] || 'USD';
+    const baseMultiplier = currency === 'INR' ? 1 : (currency === 'EUR' ? 0.011 : 0.012);
+    const scale = (inr) => Math.round(inr * baseMultiplier / 1000) * 1000;
+
+    const result = {
+      role: role,
+      gap_scale: "Beginner to Job-Ready",
+      summary: `A general plan for becoming a ${role}, based on what you shared. Adjust the pace to fit your schedule.`,
+      phases: [
+        { title: "Foundations", duration: "0-2 months", description: "Learn the fundamentals this role always assumes you already know.", skills: ["Core concepts", "Basic tooling", "Version control"], projects: ["A small practice project applying the basics"], milestone: "Comfortable with the fundamentals" },
+        { title: "Core Skills", duration: "2-5 months", description: "Build the specific technical skills that show up in most job listings for this role.", skills: ["Key frameworks/tools", "Problem solving", "Collaboration workflow"], projects: ["One project that mimics real work in this field"], milestone: "Can complete guided real-world tasks" },
+        { title: "Specialization & Portfolio", duration: "5-8 months", description: "Go deeper into one niche and build 2-3 portfolio pieces worth showing.", skills: ["Advanced topic in your niche", "Documentation", "Presenting your work"], projects: ["A polished portfolio project", "A collaborative or open-source contribution"], milestone: "A portfolio you're proud to share" },
+        { title: "Job Readiness", duration: "8-10 months", description: "Sharpen your resume, practice interviews, and start applying with confidence.", skills: ["Resume & profile polish", "Mock interviews", "Networking basics"], projects: ["Applying to 10+ relevant roles"], milestone: "First interviews lined up" }
+      ],
+      certifications: [
+        { name: "Foundational certificate in your core skill area", provider: "Coursera / relevant platform", level: "Beginner" },
+        { name: "Intermediate specialization certificate", provider: "edX / industry provider", level: "Intermediate" },
+        { name: "Role-specific professional certificate", provider: "Industry-recognized provider", level: "Advanced" }
+      ],
+      interview_prep: [
+        "Practice explaining your portfolio projects clearly",
+        "Review fundamentals you'll likely be quizzed on",
+        "Prepare 3-4 stories using a structured format",
+        "Research the company and typical interview format",
+        "Do at least two timed mock interviews"
+      ],
+      salary: {
+        currency: currency,
+        entry: { min: scale(400000), max: scale(700000) },
+        mid: { min: scale(800000), max: scale(1400000) },
+        senior: { min: scale(1600000), max: scale(2800000) },
+        note: "Rough estimates. Actual figures vary by company and location."
+      }
+    };
+
+    if(inputs.resumeText){
+      const allSkills = [];
+      result.phases.forEach(p => allSkills.push(...p.skills));
+      const resumeLower = inputs.resumeText.toLowerCase();
+      const matched = [];
+      const missing = [];
+      allSkills.forEach(skill => {
+        const key = skill.toLowerCase().split('/')[0].split('&')[0].trim();
+        if(key && resumeLower.includes(key)){ matched.push(skill); } else { missing.push(skill); }
+      });
+      const pct = allSkills.length ? Math.round((matched.length / allSkills.length) * 100) : 0;
+      result.resume_analysis = {
+        readiness_percent: Math.max(10, pct),
+        matched_skills: matched.slice(0, 6),
+        missing_skills: missing.slice(0, 6),
+        advice: "This is a rough keyword match, not a full review, because the AI request didn't go through."
+      };
+    }
+
+    return result;
+  }
+
+  function fmtMoney(value, currency){
+    try{
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency, maximumFractionDigits: 0 }).format(value);
+    }catch(e){
+      return currency + ' ' + value;
+    }
+  }
+
+  function renderResults(data, inputs){
+    document.getElementById('stampProject').textContent = data.role || inputs.dreamRole || "Your career";
+    document.getElementById('stampFor').textContent = inputs.degree ? inputs.degree : (inputs.interests || "Explorer");
+    document.getElementById('stampScale').textContent = data.gap_scale || "—";
+    document.getElementById('stampDate').textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+    document.getElementById('roleSummary').textContent = data.summary || "";
+
+    const ruler = document.getElementById('ruler');
+    ruler.innerHTML = '';
+    (data.phases || []).forEach((phase, i) => {
+      const el = document.createElement('div');
+      el.className = 'phase';
+      el.innerHTML = `
+        <div class="phase-tick">${i+1}</div>
+        <div class="phase-card">
+          <div class="phase-top">
+            <div class="phase-title">${escapeHTML(phase.title)}</div>
+            <div class="phase-duration">${escapeHTML(phase.duration || '')}</div>
+          </div>
+          <div class="phase-desc">${escapeHTML(phase.description || '')}</div>
+          ${phase.skills && phase.skills.length ? `
+          <div class="phase-block">
+            <div class="phase-block-label">Skills to build</div>
+            <div class="chips">${phase.skills.map(s => `<span class="chip">${escapeHTML(s)}</span>`).join('')}</div>
+          </div>` : ''}
+          ${phase.projects && phase.projects.length ? `
+          <div class="phase-block">
+            <div class="phase-block-label">Projects</div>
+            <ul class="plain-list">${phase.projects.map(p => `<li>${escapeHTML(p)}</li>`).join('')}</ul>
+          </div>` : ''}
+          ${phase.milestone ? `<div class="milestone">▸ ${escapeHTML(phase.milestone)}</div>` : ''}
+        </div>
+      `;
+      ruler.appendChild(el);
+    });
+
+    const resumeSection = document.getElementById('resumeSection');
+    if(data.resume_analysis){
+      resumeSection.style.display = 'block';
+      const ra = data.resume_analysis;
+      const pct = Math.max(0, Math.min(100, Math.round(ra.readiness_percent || 0)));
+      const circumference = 326.7;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('readinessPercent').textContent = pct + '%';
+      const fillCircle = document.getElementById('readinessFill');
+      fillCircle.setAttribute('stroke-dashoffset', circumference);
+      requestAnimationFrame(() => { fillCircle.setAttribute('stroke-dashoffset', offset); });
+      if(pct < 40){ fillCircle.style.stroke = 'var(--danger)'; }
+      else if(pct < 70){ fillCircle.style.stroke = 'var(--blue)'; }
+      else{ fillCircle.style.stroke = 'var(--seagreen)'; }
+
+      document.getElementById('readinessAdvice').textContent = ra.advice || '';
+      document.getElementById('matchedSkills').innerHTML = (ra.matched_skills || []).map(s => `<span class="chip matched">${escapeHTML(s)}</span>`).join('') || '<span class="hint">Nothing matched yet — that\'s common early on.</span>';
+      document.getElementById('missingSkills').innerHTML = (ra.missing_skills || []).map(s => `<span class="chip missing">${escapeHTML(s)}</span>`).join('') || '<span class="hint">No major gaps found.</span>';
+    }else{
+      resumeSection.style.display = 'none';
+    }
+
+    const certsGrid = document.getElementById('certsGrid');
+    certsGrid.innerHTML = '';
+    (data.certifications || []).forEach(cert => {
+      const el = document.createElement('div');
+      el.className = 'cert-card';
+      el.innerHTML = `
+        <div class="cert-level">${escapeHTML(cert.level || '')}</div>
+        <div class="cert-name">${escapeHTML(cert.name || '')}</div>
+        <div class="cert-provider">${escapeHTML(cert.provider || '')}</div>
+      `;
+      certsGrid.appendChild(el);
+    });
+
+    const interviewList = document.getElementById('interviewList');
+    interviewList.innerHTML = '';
+    (data.interview_prep || []).forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'punch-item';
+      li.innerHTML = `<span class="punch-box">✓</span><span class="text">${escapeHTML(item)}</span>`;
+      li.addEventListener('click', () => li.classList.toggle('checked'));
+      interviewList.appendChild(li);
+    });
+
+    const salary = data.salary || {};
+    const currency = salary.currency || 'USD';
+    document.getElementById('salaryNote').textContent = salary.note || 'Estimates only. Actual pay varies by company, location, and experience.';
+
+    const bands = [
+      { label: 'Entry', data: salary.entry },
+      { label: 'Mid', data: salary.mid },
+      { label: 'Senior', data: salary.senior }
+    ];
+    const maxVal = Math.max(...bands.map(b => (b.data && b.data.max) || 0), 1);
+
+    const salaryBars = document.getElementById('salaryBars');
+    salaryBars.innerHTML = '';
+    bands.forEach(band => {
+      if(!band.data) return;
+      const pct = Math.min(100, Math.round((band.data.max / maxVal) * 100));
+      const row = document.createElement('div');
+      row.className = 'salary-row';
+      row.innerHTML = `
+        <div class="salary-label">${band.label}</div>
+        <div class="salary-track">
+          <div class="salary-fill" style="width:0%" data-target="${pct}"></div>
+          <div class="salary-figures">${fmtMoney(band.data.min, currency)} – ${fmtMoney(band.data.max, currency)}</div>
+        </div>
+      `;
+      salaryBars.appendChild(row);
+    });
+
+    results.classList.add('show');
+
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.salary-fill').forEach(el => {
+        el.style.width = el.getAttribute('data-target') + '%';
+      });
+    });
+
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function escapeHTML(str){
+    if(typeof str !== 'string') return '';
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+})();
+</script>
+
+</body>
+</html>
